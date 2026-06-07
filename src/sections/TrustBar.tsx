@@ -20,7 +20,7 @@ export function TrustBar() {
   return (
     <section
       aria-label="Credentials"
-      className="relative z-10 border-y border-white/10 bg-storm-950/80 py-5 backdrop-blur"
+      className="relative z-10 border-y border-white/10 bg-storm-950/60 py-5"
     >
       <div className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-storm-950 to-transparent" />

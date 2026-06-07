@@ -40,7 +40,7 @@ export function WhyUs() {
   return (
     <section
       id="why-us"
-      className="relative overflow-hidden bg-iron-950 py-24 sm:py-32"
+      className="relative overflow-hidden py-24 sm:py-32"
     >
       {/* warm ambient glow as we move down the lighting arc */}
       <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-sun-500/10 blur-3xl" />

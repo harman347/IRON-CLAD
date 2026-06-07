@@ -3,7 +3,6 @@
 import { site } from "@/config/site";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
-import { Aurora } from "@/components/Aurora";
 
 /**
  * Service-area section styled as a live coverage radar: a rotating sweep beam,
@@ -12,9 +11,7 @@ import { Aurora } from "@/components/Aurora";
  */
 export function ServiceArea() {
   return (
-    <section id="service-area" className="relative overflow-hidden bg-iron-950 py-24 sm:py-32">
-      <Aurora tone="warm" className="opacity-30" />
-
+    <section id="service-area" className="relative overflow-hidden py-24 sm:py-32">
       <div className="relative mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:items-center">
         <div>
           <SectionHeading

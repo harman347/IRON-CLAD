@@ -2,7 +2,6 @@
 
 import { site } from "@/config/site";
 import { StarIcon } from "@/components/Icons";
-import { Aurora } from "@/components/Aurora";
 import type { Testimonial } from "@/config/site";
 
 /**
@@ -17,8 +16,7 @@ export function Reviews() {
   const rowB = [...testimonials.slice(mid), ...testimonials.slice(mid)];
 
   return (
-    <section id="reviews" className="relative overflow-hidden bg-storm-950 py-24 sm:py-32">
-      <Aurora tone="cool" className="opacity-60" />
+    <section id="reviews" className="relative overflow-hidden py-24 sm:py-32">
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col items-center text-center">
           <div className="flex items-center gap-1 text-sun-300">
@@ -62,7 +60,7 @@ export function Reviews() {
 
 function ReviewCard({ t }: { t: Testimonial }) {
   return (
-    <figure className="flex w-[320px] flex-none flex-col rounded-2xl border border-white/10 bg-iron-900/80 p-6 backdrop-blur transition-colors hover:border-sun-400/30 sm:w-[380px]">
+    <figure className="flex w-[320px] flex-none flex-col rounded-2xl border border-white/10 bg-iron-900/85 p-6 transition-colors hover:border-sun-400/30 sm:w-[380px]">
       <div className="flex items-center gap-1 text-sun-300">
         {Array.from({ length: 5 }).map((_, i) => (
           <StarIcon key={i} className="h-4 w-4" filled={i < t.rating} />

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
+import { isLitePerf } from "@/lib/perf";
 
 /**
  * Lightweight canvas sparkle field — drifting warm embers/dust motes used to
@@ -22,7 +23,8 @@ export function Sparkles({
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || prefersReducedMotion()) return;
+    // Skip entirely on reduced-motion and low-power devices.
+    if (!canvas || prefersReducedMotion() || isLitePerf()) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -39,7 +41,7 @@ export function Sparkles({
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.min(160, Math.max(30, Math.floor(w * h * density)));
+      const n = Math.min(70, Math.max(24, Math.floor(w * h * density)));
       parts = Array.from({ length: n }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -52,7 +54,9 @@ export function Sparkles({
     };
 
     let last = 0;
+    let running = false;
     const render = (now: number) => {
+      if (!running) return;
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
       last = now;
       ctx.clearRect(0, 0, w, h);
@@ -75,10 +79,28 @@ export function Sparkles({
 
     resize();
     window.addEventListener("resize", resize);
-    raf = requestAnimationFrame(render);
+
+    const startLoop = () => {
+      if (running) return;
+      running = true;
+      last = 0;
+      raf = requestAnimationFrame(render);
+    };
+    const stopLoop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+
+    // Pause when the CTA is offscreen.
+    const io = new IntersectionObserver(
+      (entries) => (entries[0]?.isIntersecting ? startLoop() : stopLoop()),
+      { threshold: 0.01 }
+    );
+    io.observe(canvas);
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
+      io.disconnect();
       window.removeEventListener("resize", resize);
     };
   }, [color, density]);

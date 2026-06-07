@@ -9,6 +9,7 @@ import {
 
 import { clamp, lerp } from "@/lib/utils";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
+import { isLitePerf } from "@/lib/perf";
 
 /** Mutable weather state the engine reads every frame. 0..1 unless noted. */
 export interface WeatherState {
@@ -65,7 +66,7 @@ interface Bolt {
   max: number;
 }
 
-const MAX_DPR = 1.75;
+const MAX_DPR = 1.5;
 
 const DEFAULT_STATE: WeatherState = {
   rain: 0,
@@ -115,21 +116,25 @@ export const WeatherCanvas = forwardRef<WeatherCanvasHandle, WeatherCanvasProps>
       let autoStart = 0;
       let hailAccumulator = 0;
       const reduced = prefersReducedMotion();
+      const lite = isLitePerf();
+      const q = lite ? 0.45 : 0.7; // particle quality scale (lighter overall)
+      const frameMin = lite ? 1 / 32 : 0; // fps cap on low-power devices
+      let lastFrame = 0;
       const pointer = { x: 0.5, y: 0.3, active: false, tx: 0.5, ty: 0.3 };
 
       const resize = () => {
         const rect = canvas.getBoundingClientRect();
         width = Math.max(1, rect.width);
         height = Math.max(1, rect.height);
-        dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : MAX_DPR);
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         seed();
       };
 
-      const dropCount = () => clamp(Math.floor(width / 6), 80, 320);
-      const cloudCount = () => clamp(Math.floor(width / 240), 4, 10);
+      const dropCount = () => clamp(Math.floor((width / 6) * q), 40, 180);
+      const cloudCount = () => clamp(Math.floor(width / 280), 3, lite ? 5 : 8);
 
       const seed = () => {
         drops = Array.from({ length: dropCount() }, () => makeDrop(true));
@@ -379,6 +384,12 @@ export const WeatherCanvas = forwardRef<WeatherCanvasHandle, WeatherCanvasProps>
 
       const render = (now: number) => {
         if (!running) return;
+        // fps cap on low-power devices to keep things buttery and cool.
+        if (frameMin > 0 && lastFrame && (now - lastFrame) / 1000 < frameMin) {
+          raf = requestAnimationFrame(render);
+          return;
+        }
+        lastFrame = now;
         const dt = startTime ? Math.min((now - startTime) / 1000, 0.05) : 0.016;
         startTime = now;
         const s = stateRef.current;
@@ -444,7 +455,8 @@ export const WeatherCanvas = forwardRef<WeatherCanvasHandle, WeatherCanvasProps>
           }
         }
         if (hails.length) drawHail(s, dt);
-        if (hails.length > 600) hails = hails.slice(-600);
+        const hailCap = lite ? 140 : 320;
+        if (hails.length > hailCap) hails = hails.slice(-hailCap);
 
         // Full-screen flash overlay.
         if (flashAlpha > 0.001) {

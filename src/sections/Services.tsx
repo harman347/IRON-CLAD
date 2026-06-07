@@ -4,7 +4,6 @@ import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Reveal } from "@/components/Reveal";
-import { Aurora } from "@/components/Aurora";
 import { TiltCard } from "@/components/TiltCard";
 import { ServiceIcon, ArrowIcon } from "@/components/Icons";
 
@@ -25,8 +24,7 @@ const cardArt: Record<string, string> = {
  */
 export function Services() {
   return (
-    <section id="services" className="relative overflow-hidden bg-iron-950 py-24 sm:py-32">
-      <Aurora tone="warm" className="opacity-40" />
+    <section id="services" className="relative overflow-hidden py-24 sm:py-32">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.04]"
@@ -55,7 +53,7 @@ export function Services() {
               style={{ opacity: 0 }}
             >
             <TiltCard
-              className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-iron-900/80 p-6 shadow-lift backdrop-blur transition-colors duration-500 hover:border-sun-400/50"
+              className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-iron-900/85 p-6 shadow-lift transition-colors duration-500 hover:border-sun-400/50"
             >
               {/* clip-path gradient reveal on hover */}
               <div

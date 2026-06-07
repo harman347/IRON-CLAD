@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { site } from "@/config/site";
 import { PhoneIcon } from "@/components/Icons";
-import { Aurora } from "@/components/Aurora";
 
 /**
  * Cinematic footer: a warm aurora glow, a giant ghost wordmark for depth, an
@@ -13,9 +12,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-storm-950 text-iron-300">
-      <Aurora tone="warm" className="opacity-25" />
-
+    <footer className="relative overflow-hidden border-t border-white/10 text-iron-300">
       {/* Emergency callout */}
       <div className="relative border-b border-white/10 bg-ember/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-5 text-center sm:flex-row sm:text-left sm:px-8">

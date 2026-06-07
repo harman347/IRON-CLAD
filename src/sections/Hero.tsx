@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitType from "split-type";
@@ -15,6 +15,7 @@ import { MagneticButton } from "@/components/MagneticButton";
 import { PhoneIcon } from "@/components/Icons";
 import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { prefersReducedMotion } from "@/hooks/useReducedMotion";
+import { isLitePerf } from "@/lib/perf";
 
 /**
  * Full-viewport hero. A real AI-generated storm photo forms the base; a live,
@@ -28,6 +29,12 @@ export function Hero() {
   const contentRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<WeatherCanvasHandle>(null);
+  // Only mount the extra live-storm canvas layer on capable devices.
+  const [allowCanvas, setAllowCanvas] = useState(false);
+
+  useEffect(() => {
+    setAllowCanvas(!isLitePerf() && !prefersReducedMotion());
+  }, []);
 
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;
@@ -71,9 +78,9 @@ export function Hero() {
           .to(contentRef.current, { yPercent: -22, autoAlpha: 0.2, ease: "none" }, 0),
       });
 
-      // 3D parallax tilt toward the cursor (desktop, fine pointer only).
+      // 3D parallax tilt toward the cursor (desktop, fine pointer, capable device).
       const fine = window.matchMedia("(pointer: fine)").matches;
-      if (fine && sceneRef.current && contentRef.current) {
+      if (fine && !isLitePerf() && sceneRef.current && contentRef.current) {
         const rotX = gsap.quickTo(sceneRef.current, "rotationX", { duration: 0.8, ease: "power3.out" });
         const rotY = gsap.quickTo(sceneRef.current, "rotationY", { duration: 0.8, ease: "power3.out" });
         const cx = gsap.quickTo(contentRef.current, "x", { duration: 1, ease: "power3.out" });
@@ -98,7 +105,7 @@ export function Hero() {
         scheduleFlash();
       }, 6000 + Math.random() * 5000);
     };
-    if (!prefersReducedMotion()) scheduleFlash();
+    if (!prefersReducedMotion() && !isLitePerf()) scheduleFlash();
 
     return () => {
       ctx.revert();
@@ -128,16 +135,18 @@ export function Hero() {
           sizes="100vw"
           className="scale-110 object-cover"
         />
-        {/* Live storm canvas on top (desktop/tablet). */}
-        <div className="absolute inset-0 hidden opacity-70 mix-blend-screen sm:block">
-          <WeatherCanvas
-            ref={canvasRef}
-            auto
-            interactive
-            skyline={false}
-            initial={{ darkness: 0.9, rain: 0.05 }}
-          />
-        </div>
+        {/* Live storm canvas on top — capable devices only (desktop/tablet). */}
+        {allowCanvas && (
+          <div className="absolute inset-0 hidden opacity-70 mix-blend-screen sm:block">
+            <WeatherCanvas
+              ref={canvasRef}
+              auto
+              interactive
+              skyline={false}
+              initial={{ darkness: 0.9, rain: 0.05 }}
+            />
+          </div>
+        )}
       </div>
 
       {/* readability overlays */}

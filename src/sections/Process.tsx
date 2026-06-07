@@ -66,7 +66,7 @@ export function Process() {
   }, []);
 
   return (
-    <section id="process" className="relative bg-storm-950 py-24 sm:py-32">
+    <section id="process" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="How it works"
